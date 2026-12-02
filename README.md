@@ -24,6 +24,9 @@ For more information, please visit our [**project page**](https://luoprojectpage
 
 ![CalliRewrite Teaser](demo/teaser.png)
 
+## Panda and Viser experiments
+
+See the [experiment results](experiment/README.md) for the CalliRewrite replay verification figures and RoboFab drawing tests. [Download the 30-second Viser demo of 昨](experiment/CalliRewrite_Panda_Viser_demo_30s.mp4).
 
 ## 📬 News
 - **2024.4.25** Coarse Sequence Extraction checjpoints released.
