@@ -1,45 +1,35 @@
-<h2 align="center">
-  <b>CalliRewrite: Recovering Handwriting Behaviors from Calligraphy Images without Supervision</b>
+# CalliRewrite_Re
 
-  <b><i>ICRA 2024</i></b>
+**CalliRewrite_Re is a reimplementation and simulation extension of CalliRewrite.** It builds on the code released by Yuxuan Luo, Zekun Wu, and Zhouhui Lian for their ICRA 2024 paper. [Official CalliRewrite repository (LoYuXr/CalliRewrite)](https://github.com/LoYuXr/CalliRewrite) · [Original project page](https://luoprojectpage.github.io/callirewrite/) · [ICRA 2024 paper](https://doi.org/10.1109/ICRA57147.2024.10610332)
 
+This project adds interactive replay of CalliRewrite trajectories on a simulated Franka Panda arm in Viser, with a deformable brush and adjustable ink preview. [Panda replay guide](panda_calligraphy/README.md#verified-callirewrite-replay)
 
-<div align="center">
-    <a href="https://arxiv.org/abs/2405.15776" target="_blank">
-    <img src="https://img.shields.io/badge/Paper-ArXiv-red" alt="Paper arXiv"></a>
-    <a href="https://luoprojectpage.github.io/callirewrite/" target="_blank">
-    <img src="https://img.shields.io/badge/Page-CalliRewrite-blue" alt="Project Page"/></a>
-    <a href="http://igcl.pku.edu.cn/papers/24/ICRA2024_CalliRewrite_LYX.pdf" target="_blank">
-    <img src="https://img.shields.io/badge/Lab-Link-green" alt="Lab Link"></a>
-</div>
-</h2>
+The original method uses an unsupervised image-to-sequence model to extract coarse strokes, then refines them for the chosen writing tool with reinforcement learning. [ICRA 2024 paper](https://doi.org/10.1109/ICRA57147.2024.10610332)
 
-This is the repository of [**CalliRewrite: Recovering Handwriting Behaviors from Calligraphy Images without Supervision**](http://igcl.pku.edu.cn/papers/24/ICRA2024_CalliRewrite_LYX.pdf).
+> CalliRewrite is an unsupervised approach enabling low-cost robotic arms to replicate diverse calligraphic glyphs by manipulating different writing tools.
 
-CalliRewrite is an unsupervised approach enabling low-cost robotic arms to replicate diverse calligraphic 
-glyphs by manipulating different writing tools. We use fine-tuned unsupervised LSTM to perform coarse stroke segmentation, and refine them through a reinforcement learning method to produce 
-fine-grained control.
+— [Official CalliRewrite README](https://github.com/LoYuXr/CalliRewrite/blob/main/README.md)
 
-For more information, please visit our [**project page**](https://luoprojectpage.github.io/callirewrite/).
-
-![CalliRewrite Teaser](demo/teaser.png)
+![Teaser from the original CalliRewrite project](demo/teaser.png)
 
 ## Panda and Viser experiments
 
 See the [experiment results](experiment/README.md) for the CalliRewrite replay verification figures and RoboFab drawing tests. [Download the 30-second Viser demo of 昨](experiment/CalliRewrite_Panda_Viser_demo_30s.mp4).
 
-## 📬 News
-- **2024.4.25** Coarse Sequence Extraction checjpoints released.
-- **2024.4.6** CalliRewrite has been selected as a finalist for the IEEE ICRA Best Paper Award in Service Robotics
-- **2024.2.27** Version 1.0 upload
+## Original CalliRewrite release history
 
-## How to Use Our Code and Model:
-We are releasing our network and checkpoints. The weights for the coarse sequence module are stored in [**this repository**](https://drive.google.com/file/d/1PUghb8WizEOYHYIAdBluwQMbTeRlBqF1/view?usp=sharing). You can download and place them in the folder ./outputs/snapshot/new_train_phase_1 and ./outputs/snapshot/new_train_phase_2. The parameters of the SAC model are learned based on the provided textual images; therefore, they vary depending on the different tools and input texts."
+- **2024.4.25** Coarse sequence extraction checkpoints released.
+- **2024.4.6** CalliRewrite selected as a finalist for the IEEE ICRA Best Paper Award in Service Robotics.
+- **2024.2.27** Version 1.0 uploaded.
 
-You can setup the pipeline under the following guidance.
+## Original CalliRewrite code and model setup
+
+The setup below follows the original release. [Upstream setup instructions](https://github.com/LoYuXr/CalliRewrite#how-to-use-our-code-and-model)
+
+Place the released coarse sequence weights in `outputs/snapshot/new_train_phase_1` and `outputs/snapshot/new_train_phase_2` under `seq_extract/`. SAC policies are trained for the chosen input images and writing tools. [Official coarse sequence checkpoints](https://drive.google.com/file/d/1PUghb8WizEOYHYIAdBluwQMbTeRlBqF1/view?usp=sharing)
 
 ### 0. Install dependencies
-Due to package version dependencies, we need to set up two separate environments for coarse sequence extraction and tool-aware finetuning. To do this, you can follow these steps:
+Set up separate environments for coarse sequence extraction and tool-aware finetuning to accommodate their package versions.
 
 1. Navigate to the directory for coarse sequence extraction:
    ```bash
@@ -78,17 +68,17 @@ By following these steps, you will have two separate conda environments configur
 
 ### 1. Caliberate your own writing utensil
 
-We provide three simple tools for modeling in the reinforcement learning environment: **Calligraphy brush**, **fude pen**, and **flat tip marker**. The geometry and dynamic properties are defined in `./rl_finetune/Callienv/envs/tools.py` and folder `./rl_finetune/tool_property/`.  You can also define your own utensil easily.
+The original reinforcement learning environment models a **calligraphy brush**, **fude pen**, and **flat tip marker**. You can define a new utensil using the geometry and dynamic properties in `./rl_finetune/Callienv/envs/tools.py` and `./rl_finetune/tool_property/`.
 
 
-For robotic demonstration, we provide a jupyter notebook in `./callibrate/callibrate.ipynb`. It clearly demonstrates the whole process to find out the $r-z$ correspondence on Dobot Magician robotic arm. Remember this step is crucial for it bridges the sim2real gap and may affect the rewriting result.
+For the original robotic demonstration, the calibration notebook shows how to measure the $r-z$ relationship on a Dobot Magician arm. [Calibration notebook](callibrate/callibrate.ipynb)
 
 ### 2. Download pretrained models
 
 ### 3. Coarse Sequence Extraction
 
 #### Training
-We conduct a two-phase progressive training, for the first phase we train on QuickDraw Dataset, you can simply run the shell command:
+The original authors train in two phases, starting with the QuickDraw dataset. To prepare the extraction environment, run these commands.
    ```bash
    conda activate calli_ext
    cd seq_extract
@@ -182,11 +172,17 @@ CUDA_VISIBLE_DEVICES=0 seq_extract/.venv/bin/python seq_extract/test.py \
 ```
 
 ## Citation
-```
-@article{luo2024callirewrite,
-  title={CalliRewrite: Recovering Handwriting Behaviors from Calligraphy Images without Supervision},
-  author={Luo, Yuxuan and Wu, Zekun and Lian, Zhouhui},
-  journal={arXiv preprint arXiv:2405.15776},
-  year={2024}
+
+- **Original source code.** Y. Luo, Z. Wu, and Z. Lian, *CalliRewrite*, 2024. [Official GitHub repository](https://github.com/LoYuXr/CalliRewrite)
+- **Original paper.** Y. Luo, Z. Wu, and Z. Lian, “CalliRewrite: Recovering Handwriting Behaviors from Calligraphy Images without Supervision,” in *2024 IEEE International Conference on Robotics and Automation (ICRA)*, 2024, pp. 8671–8678. [IEEE Xplore](https://doi.org/10.1109/ICRA57147.2024.10610332) · [Preprint](https://arxiv.org/abs/2405.15776)
+
+```bibtex
+@inproceedings{luo2024callirewrite,
+  title = {{CalliRewrite}: Recovering Handwriting Behaviors from Calligraphy Images without Supervision},
+  author = {Luo, Yuxuan and Wu, Zekun and Lian, Zhouhui},
+  booktitle = {2024 IEEE International Conference on Robotics and Automation (ICRA)},
+  year = {2024},
+  pages = {8671--8678},
+  doi = {10.1109/ICRA57147.2024.10610332}
 }
 ```
